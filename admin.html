@@ -493,6 +493,9 @@ addText(card,"p","Service: "+(b.service||""));
 addText(card,"p","Visit Date: "+(b.visitDate||""));
 addText(card,"p","Visit Time: "+(b.visitTime||""));
 addText(card,"p","Description: "+(b.description||""));
+const attachments=Array.isArray(b.attachments)?b.attachments:[];
+if(attachments.length){addText(card,'h3','Booking Attachments ('+attachments.length+')');for(const f of attachments){const download=document.createElement('button');download.type='button';download.textContent='Download: '+String(f.name||'Attachment');download.onclick=()=>{try{const bytes=Uint8Array.from(atob(f.data),c=>c.charCodeAt(0));const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));const a=document.createElement('a');a.href=url;a.download=String(f.name||'attachment').replace(/[\\/]/g,'_');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){alert('Unable to download this attachment.');}};card.append(download);}}
+
 
 const badge=addText(
 card,"strong","Status: "+(b.status||"Pending")
