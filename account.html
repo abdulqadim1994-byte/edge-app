@@ -69,6 +69,8 @@ footer{
  color:#777;
  font-size:13px
 }
+.password-wrap{position:relative}.password-wrap input{padding-right:76px}.password-wrap button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:auto;margin:0;padding:8px 10px;background:#f2e5eb;color:#651b36;font-size:14px}
+header{position:relative;padding:18px 64px 18px 20px;text-align:left}header h1{font-size:26px}header p{font-size:12px;margin:4px 0}main{margin:10px auto}.card{padding:16px}.card h2{margin:0 0 12px}.menu-toggle{position:absolute;right:15px;top:18px;width:44px;height:44px;margin:0;padding:0;background:white;color:#651b36;font-size:26px}.overlay{position:fixed;inset:0;background:#0006;z-index:100}.drawer{position:fixed;top:0;right:0;bottom:0;width:min(320px,86vw);background:white;z-index:101;padding:20px;overflow:auto;box-shadow:-5px 0 20px #0003}.drawer button{display:block;text-align:left;background:#f5f0f2;color:#651b36;margin:8px 0}.drawer .close-menu{width:auto;margin-left:auto}.drawer .secondary{background:#444;color:white}.summary{display:flex;gap:10px}.summary div{flex:1;background:#f5eff2;padding:12px;border-radius:8px;text-align:center;font-size:13px}.summary strong{display:block;font-size:22px;color:#651b36}.profile-details{line-height:1.7;overflow-wrap:anywhere}.booking-card{border:1px solid #e8dce1;box-shadow:none;padding:14px}.booking-card p{margin:6px 0;font-size:14px}.booking-card h3{margin:0 0 8px}.drawer a{display:block;padding:12px 0}.home-link{text-align:center}
 </style>
 </head>
 
@@ -78,7 +80,21 @@ footer{
 <h1>EDGE</h1>
 <p>TECHNICAL SERVICES</p>
 <p>The Edge of Excellence</p>
+<button id="menuToggle" class="menu-toggle" type="button" aria-label="Open account menu" aria-expanded="false" aria-controls="drawer" hidden>☰</button>
 </header>
+<div id="overlay" class="overlay" hidden></div>
+<aside id="drawer" class="drawer" aria-label="Account menu" hidden>
+<button id="closeMenu" class="close-menu" type="button" aria-label="Close menu">✕</button>
+<h2>My Account</h2>
+<button data-panel="homePanel">Overview</button>
+<button data-panel="profilePanel">My Profile</button>
+<button data-panel="profilePanel" data-edit="true">Edit Profile</button>
+<button data-panel="bookingsPanel">My Bookings</button>
+<button data-panel="settingsPanel">Settings / Change Password</button>
+<a href="./index.html">Home / Customer Reviews</a>
+<a href="mailto:edge.info26@gmail.com">Contact Support</a>
+<button id="logoutBtn" class="secondary">Logout</button>
+</aside>
 
 <main>
 
@@ -95,8 +111,8 @@ footer{
 <input id="loginEmail" type="email"
 placeholder="Email Address" required>
 
-<input id="loginPassword" type="password"
-placeholder="Password" required>
+<div class="password-wrap"><input id="loginPassword" type="password"
+placeholder="Password" required><button type="button" class="password-toggle" data-target="loginPassword" aria-label="Show password" aria-pressed="false">Show</button></div>
 
 <button type="submit">Login</button>
 
@@ -119,9 +135,9 @@ maxlength="25" required>
 placeholder="Email Address"
 maxlength="150" required>
 
-<input id="regPassword" type="password"
+<div class="password-wrap"><input id="regPassword" type="password"
 placeholder="Password (minimum 8 characters)"
-minlength="8" required>
+minlength="8" required><button type="button" class="password-toggle" data-target="regPassword" aria-label="Show password" aria-pressed="false">Show</button></div>
 
 <button type="submit">Create Account</button>
 
@@ -133,21 +149,23 @@ minlength="8" required>
 
 <section id="accountBox" hidden>
 
-<div class="card">
+<div class="card" id="homePanel" data-account-panel>
 
 <h2 id="welcome">Welcome</h2>
 <p id="accountEmail"></p>
 
-<button id="logoutBtn"
-class="secondary">Logout</button>
+<div class="summary"><div><strong id="countAll">0</strong>Total bookings</div><div><strong id="countPending">0</strong>Pending</div><div><strong id="countConfirmed">0</strong>Confirmed</div></div>
+<button onclick="location.href='./booking.html'">Book a New Service</button>
+<button type="button" data-panel="bookingsPanel">View My Bookings</button>
 
 </div>
 
-<div class="card">
+<div class="card" id="profilePanel" data-account-panel hidden>
 
 <h2>My Profile</h2>
+<div id="profileDetails" class="profile-details"></div><button type="button" id="editProfileBtn">Edit Profile</button>
 
-<form id="profileForm">
+<form id="profileForm" hidden>
 
 <label>Full Name</label>
 <input id="profileName"
@@ -169,7 +187,7 @@ type="email" readonly>
 
 </div>
 
-<div class="card">
+<div class="card" id="bookingsPanel" data-account-panel hidden>
 
 <h2>My Booking History</h2>
 
@@ -182,6 +200,7 @@ Book a New Service
 
 </div>
 
+<div class="card" id="settingsPanel" data-account-panel hidden><h2>Settings</h2><p>Send a password reset link to your registered email address.</p><button id="accountReset" type="button">Send Password Reset Email</button><p id="settingsMessage" role="status"></p></div>
 </section>
 
 <p style="text-align:center">
@@ -239,7 +258,19 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 
 const $=id=>document.getElementById(id);
+function menu(open){$('drawer').hidden=!open;$('overlay').hidden=!open;$('menuToggle').setAttribute('aria-expanded',String(open));if(open)$('closeMenu').focus();else if(!$('menuToggle').hidden)$('menuToggle').focus();}
+function panel(id,edit=false){document.querySelectorAll('[data-account-panel]').forEach(p=>p.hidden=p.id!==id);$('profileForm').hidden=!edit;$('editProfileBtn').hidden=edit;menu(false);window.scrollTo(0,0);}
+$('menuToggle').onclick=()=>menu(true);$('closeMenu').onclick=()=>menu(false);$('overlay').onclick=()=>menu(false);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)menu(false);});
+document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>panel(b.dataset.panel,b.dataset.edit==='true'));
+$('editProfileBtn').onclick=()=>{$('profileForm').hidden=false;$('editProfileBtn').hidden=true;};
+function refreshProfile(){const d=$('profileDetails');d.replaceChildren();for(const [label,id] of [['Name','profileName'],['Mobile','profilePhone'],['Email','profileEmail']]){const p=document.createElement('p');p.textContent=label+': '+($(id).value||'Not provided');d.append(p);}}
+$('accountReset').onclick=async()=>{try{if(!auth.currentUser?.email)throw Error('No email');await sendPasswordResetEmail(auth,auth.currentUser.email);message('settingsMessage','Check your email for password reset instructions.');}catch(e){message('settingsMessage','Unable to send reset email.',true);}};
 
+
+function hidePasswords(){
+ document.querySelectorAll('.password-toggle').forEach(b=>{document.getElementById(b.dataset.target).type='password';b.textContent='Show';b.setAttribute('aria-label','Show password');b.setAttribute('aria-pressed','false');});
+}
+document.querySelectorAll('.password-toggle').forEach(b=>b.addEventListener('click',()=>{const field=document.getElementById(b.dataset.target);const show=field.type==='password';field.type=show?'text':'password';b.textContent=show?'Hide':'Show';b.setAttribute('aria-label',show?'Hide password':'Show password');b.setAttribute('aria-pressed',String(show));}));
 let stopBookings=null;
 let authVersion=0;
 
@@ -249,11 +280,13 @@ $(id).style.color=error?"#c62828":"#198754";
 }
 
 $("showLogin").onclick=()=>{
+hidePasswords();
 $("loginForm").hidden=false;
 $("registerForm").hidden=true;
 };
 
 $("showRegister").onclick=()=>{
+hidePasswords();
 $("loginForm").hidden=true;
 $("registerForm").hidden=false;
 };
@@ -311,6 +344,7 @@ displayName:name
 });
 
 $("registerForm").reset();
+hidePasswords();
 
 await openAccount(result.user);
 
@@ -345,6 +379,7 @@ $("loginPassword").value
 );
 
 $("loginPassword").value="";
+hidePasswords();
 
 }catch(error){
 
@@ -436,7 +471,7 @@ await updateProfile(user,{
 displayName:name
 });
 
-$("welcome").textContent="Welcome, "+name;
+$("welcome").textContent="Welcome, "+name;refreshProfile();$("profileForm").hidden=true;$("editProfileBtn").hidden=false;
 
 message(
 "profileMessage",
@@ -466,7 +501,7 @@ stopBookings=null;
 
 $("bookingList").replaceChildren();
 $("bookingMessage").textContent="";
-$("accountBox").hidden=true;
+$("accountBox").hidden=true;$("menuToggle").hidden=true;menu(false);$("profileDetails").replaceChildren();["countAll","countPending","countConfirmed"].forEach(id=>$(id).textContent="0");
 $("authBox").hidden=false;
 
 if(!user||user.isAnonymous)return;
@@ -496,7 +531,7 @@ auth.currentUser?.uid!==user.uid)return;
 const p=profile.exists()?profile.data():{};
 
 $("authBox").hidden=true;
-$("accountBox").hidden=false;
+$("accountBox").hidden=false;$("menuToggle").hidden=false;panel("homePanel");
 
 $("welcome").textContent=
 "Welcome, "+(p.name||user.displayName||"Customer");
@@ -510,7 +545,7 @@ $("profilePhone").value=p.phone||"";
 
 $("profileEmail").value=user.email||"";
 
-loadBookings(user.uid);
+refreshProfile();loadBookings(user.uid);
 
 }catch(error){
 
@@ -558,6 +593,7 @@ const rows=snapshot.docs.sort((a,b)=>
 (a.data().createdAt?.seconds||0)
 );
 
+$("countAll").textContent=rows.length;$("countPending").textContent=rows.filter(x=>x.data().status==="Pending").length;$("countConfirmed").textContent=rows.filter(x=>x.data().status==="Confirmed").length;
 if(!rows.length){
 
 $("bookingMessage").textContent=
@@ -572,7 +608,7 @@ rows.forEach(item=>{
 const b=item.data();
 
 const card=document.createElement("div");
-card.className="card";
+card.className="card booking-card";
 
 addText(card,"h3",b.service||"Service");
 addText(card,"p","Booking ID: "+item.id);
