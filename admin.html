@@ -19,28 +19,30 @@ header{
   padding:25px;
   text-align:center;
 }
-header h1{margin:0;letter-spacing:3px}
-header p{margin:6px 0}
+header h1{margin:0;letter-spacing:4px}
+header p{margin:7px 0}
 .container{
-  max-width:1000px;
-  margin:30px auto;
+  max-width:1100px;
+  margin:25px auto;
   padding:15px;
 }
 .card{
   background:white;
-  padding:22px;
+  padding:20px;
   border-radius:12px;
   box-shadow:0 3px 12px #0001;
   margin-bottom:18px;
+  overflow-wrap:anywhere;
 }
-input,button{
+h2{color:#800020}
+input,button,select{
   width:100%;
   padding:13px;
   margin:7px 0;
   border-radius:7px;
   font-size:15px;
 }
-input{border:1px solid #ccc}
+input,select{border:1px solid #ccc}
 button{
   border:0;
   background:#800020;
@@ -51,81 +53,150 @@ button:disabled{opacity:.6}
 .logout{background:#333}
 .approve{background:#198754}
 .delete{background:#c62828}
-.pending{color:#b9770e}
-.approved{color:#198754}
 .stats{
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
   gap:12px;
   text-align:center;
 }
-.stats .card{padding:15px}
-.stats h2{color:#800020}
-#loginBox{max-width:420px;margin:auto}
-#status{white-space:pre-wrap}
+.stats h2{
+  font-size:28px;
+  margin:5px;
+}
+.nav{
+  display:flex;
+  gap:10px;
+}
+.badge{
+  display:inline-block;
+  padding:7px 14px;
+  border-radius:20px;
+  background:#f5e5b8;
+  color:#805600;
+}
+#loginBox{
+  max-width:420px;
+  margin:auto;
+}
 [hidden]{display:none!important}
+footer{
+  text-align:center;
+  color:#666;
+  padding:20px;
+  font-size:13px;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>EDGE</h1>
-  <p>TECHNICAL SERVICES</p>
-  <p>Admin Dashboard</p>
+<h1>EDGE</h1>
+<p>TECHNICAL SERVICES</p>
+<p>Admin Dashboard</p>
 </header>
 
 <main class="container">
 
 <section id="loginBox" class="card">
-  <h2>Admin Login</h2>
+<h2>Admin Login</h2>
 
-  <form id="loginForm">
-    <input type="email" id="email"
-      placeholder="Admin Email" required>
+<form id="loginForm">
+<input type="email" id="email"
+placeholder="Admin Email" required>
 
-    <input type="password" id="password"
-      placeholder="Password" required>
+<input type="password" id="password"
+placeholder="Password" required>
 
-    <button type="submit">Secure Login</button>
-  </form>
+<button type="submit">Secure Login</button>
+</form>
 
-  <p id="status"></p>
+<p id="status"></p>
 </section>
 
 <section id="dashboard" hidden>
 
-  <div class="card">
-    <h2>Welcome, Admin</h2>
-    <p id="adminEmail"></p>
-    <button id="logoutBtn" class="logout">
-      Logout
-    </button>
-  </div>
+<div class="card">
+<h2>Welcome, Admin</h2>
+<p id="adminEmail"></p>
+<button id="logoutBtn" class="logout">Logout</button>
+</div>
 
-  <div class="stats">
-    <div class="card">
-      <h2 id="totalCount">0</h2>
-      Total Reviews
-    </div>
-    <div class="card">
-      <h2 id="pendingCount">0</h2>
-      Pending
-    </div>
-    <div class="card">
-      <h2 id="approvedCount">0</h2>
-      Approved
-    </div>
-  </div>
+<div class="stats">
 
-  <div class="card">
-    <h2>Customer Reviews</h2>
-    <p id="reviewStatus"></p>
-    <div id="reviewList"></div>
-  </div>
+<div class="card">
+<h2 id="totalBookings">0</h2>
+Total Bookings
+</div>
+
+<div class="card">
+<h2 id="pendingBookings">0</h2>
+Pending Bookings
+</div>
+
+<div class="card">
+<h2 id="confirmedBookings">0</h2>
+Confirmed
+</div>
+
+<div class="card">
+<h2 id="completedBookings">0</h2>
+Completed
+</div>
+
+<div class="card">
+<h2 id="totalReviews">0</h2>
+Total Reviews
+</div>
+
+<div class="card">
+<h2 id="pendingReviews">0</h2>
+Pending Reviews
+</div>
+
+<div class="card">
+<h2 id="approvedReviews">0</h2>
+Approved Reviews
+</div>
+
+</div>
+
+<div class="nav">
+<button id="showBookings">Customer Bookings</button>
+<button id="showReviews">Customer Reviews</button>
+</div>
+
+<section id="bookingSection" class="card">
+
+<h2>Customer Bookings</h2>
+
+<select id="bookingFilter">
+<option value="All">All Bookings</option>
+<option>Pending</option>
+<option>Confirmed</option>
+<option>In Progress</option>
+<option>Completed</option>
+<option>Cancelled</option>
+</select>
+
+<p id="bookingMessage"></p>
+<div id="bookingList"></div>
+
+</section>
+
+<section id="reviewSection" class="card" hidden>
+<h2>Customer Reviews</h2>
+<p id="reviewMessage"></p>
+<div id="reviewList"></div>
+</section>
 
 </section>
 </main>
+
+<footer>
+Elevate EDGE Technical Services L.L.C.<br>
+The Edge of Excellence
+</footer>
 
 <script type="module">
 
@@ -133,231 +204,479 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-  getAuth,
-  setPersistence,
-  browserSessionPersistence,
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
+getAuth,
+setPersistence,
+browserSessionPersistence,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  onSnapshot,
-  updateDoc,
-  deleteDoc
+getFirestore,
+collection,
+doc,
+getDoc,
+onSnapshot,
+updateDoc,
+deleteDoc
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD0VhTFLw2ibsZ19cHVz1okKxKc1i_seSE",
-  authDomain: "edge-app-c98e5.firebaseapp.com",
-  projectId: "edge-app-c98e5",
-  storageBucket: "edge-app-c98e5.firebasestorage.app",
-  messagingSenderId: "497795650243",
-  appId: "1:497795650243:web:da981e66fd90382de4c876"
+apiKey:"AIzaSyD0VhTFLw2ibsZ19cHVz1okKxKc1i_seSE",
+authDomain:"edge-app-c98e5.firebaseapp.com",
+projectId:"edge-app-c98e5",
+storageBucket:"edge-app-c98e5.firebasestorage.app",
+messagingSenderId:"497795650243",
+appId:"1:497795650243:web:da981e66fd90382de4c876"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-let unsubscribe = null;
+let stopBookings=null;
+let stopReviews=null;
+let bookingRows=[];
+let authVersion=0;
 
-$("loginForm").onsubmit = async e => {
-  e.preventDefault();
-  $("status").textContent = "Signing in...";
+const statuses=[
+"Pending",
+"Confirmed",
+"In Progress",
+"Completed",
+"Cancelled"
+];
 
-  try {
-    await setPersistence(
-      auth, browserSessionPersistence
-    );
+function addText(parent,tag,text){
+const el=document.createElement(tag);
+el.textContent=text;
+parent.appendChild(el);
+return el;
+}
 
-    await signInWithEmailAndPassword(
-      auth,
-      $("email").value.trim(),
-      $("password").value
-    );
+function sortedDocs(snapshot){
+return snapshot.docs.sort((a,b)=>
+(b.data().createdAt?.seconds||0)-
+(a.data().createdAt?.seconds||0));
+}
 
-    $("password").value = "";
+function clearDashboard(){
 
-  } catch(error) {
-    $("status").textContent =
-      "Login failed: " + error.message;
-  }
+if(stopBookings)stopBookings();
+if(stopReviews)stopReviews();
+
+stopBookings=null;
+stopReviews=null;
+bookingRows=[];
+
+$("bookingList").replaceChildren();
+$("reviewList").replaceChildren();
+$("bookingMessage").textContent="";
+$("reviewMessage").textContent="";
+$("adminEmail").textContent="";
+
+[
+"totalBookings",
+"pendingBookings",
+"confirmedBookings",
+"completedBookings",
+"totalReviews",
+"pendingReviews",
+"approvedReviews"
+].forEach(id=>$(id).textContent="0");
+
+$("dashboard").hidden=true;
+$("loginBox").hidden=false;
+}
+
+$("loginForm").onsubmit=async e=>{
+
+e.preventDefault();
+$("status").textContent="Signing in...";
+
+try{
+
+await setPersistence(
+auth,browserSessionPersistence
+);
+
+await signInWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
+
+$("password").value="";
+
+}catch(error){
+
+$("status").textContent=
+"Login failed: "+error.message;
+
+}
+
 };
 
-onAuthStateChanged(auth, async user => {
+onAuthStateChanged(auth,async user=>{
 
-  if(unsubscribe){
-    unsubscribe();
-    unsubscribe = null;
-  }
+const version=++authVersion;
 
-  $("dashboard").hidden = true;
-  $("loginBox").hidden = false;
-  $("reviewList").replaceChildren();
+clearDashboard();
 
-  if(!user || user.isAnonymous) return;
+if(!user||user.isAnonymous)return;
 
-  try {
+try{
 
-    const adminDoc = await getDoc(
-      doc(db, "admins", user.uid)
-    );
+const adminDoc=await getDoc(
+doc(db,"admins",user.uid)
+);
 
-    if(
-      !adminDoc.exists() ||
-      adminDoc.data().role !== "admin"
-    ){
-      await signOut(auth);
-      $("status").textContent = "Access denied.";
-      return;
-    }
+if(version!==authVersion||
+auth.currentUser?.uid!==user.uid)return;
 
-    if(auth.currentUser?.uid !== user.uid) return;
+if(!adminDoc.exists()||
+adminDoc.data().role!=="admin"){
 
-    $("loginBox").hidden = true;
-    $("dashboard").hidden = false;
-    $("adminEmail").textContent = user.email;
-    $("status").textContent = "";
+await signOut(auth);
+$("status").textContent="Access denied.";
+return;
 
-    loadReviews();
+}
 
-  } catch(error){
-    $("status").textContent =
-      "Admin verification failed: " + error.message;
-  }
+$("loginBox").hidden=true;
+$("dashboard").hidden=false;
+$("adminEmail").textContent=user.email;
+$("status").textContent="";
+
+loadBookings();
+loadReviews();
+
+}catch(error){
+
+if(version===authVersion){
+$("status").textContent=
+"Admin verification failed: "+error.message;
+}
+
+}
+
 });
 
-$("logoutBtn").onclick = async () => {
-  await signOut(auth);
-  $("status").textContent = "Logged out.";
+$("logoutBtn").onclick=async()=>{
+
+await signOut(auth);
+$("status").textContent="Logged out.";
+
 };
+
+$("showBookings").onclick=()=>{
+
+$("bookingSection").hidden=false;
+$("reviewSection").hidden=true;
+
+};
+
+$("showReviews").onclick=()=>{
+
+$("bookingSection").hidden=true;
+$("reviewSection").hidden=false;
+
+};
+
+$("bookingFilter").onchange=renderBookings;
+
+function loadBookings(){
+
+stopBookings=onSnapshot(
+collection(db,"bookings"),
+
+snapshot=>{
+
+bookingRows=sortedDocs(snapshot);
+
+$("totalBookings").textContent=
+bookingRows.length;
+
+$("pendingBookings").textContent=
+bookingRows.filter(
+x=>x.data().status==="Pending"
+).length;
+
+$("confirmedBookings").textContent=
+bookingRows.filter(
+x=>x.data().status==="Confirmed"
+).length;
+
+$("completedBookings").textContent=
+bookingRows.filter(
+x=>x.data().status==="Completed"
+).length;
+
+$("bookingMessage").textContent="";
+renderBookings();
+
+},
+
+error=>{
+
+bookingRows=[];
+$("bookingList").replaceChildren();
+$("bookingMessage").textContent=
+"Unable to load bookings: "+error.message;
+
+}
+
+);
+
+}
+
+function renderBookings(){
+
+const list=$("bookingList");
+
+list.replaceChildren();
+
+const filter=$("bookingFilter").value;
+
+const rows=bookingRows.filter(item=>
+filter==="All"||
+item.data().status===filter);
+
+if(!rows.length){
+addText(list,"p","No bookings found.");
+return;
+}
+
+rows.forEach(item=>{
+
+const b=item.data();
+
+const card=document.createElement("div");
+card.className="card";
+
+addText(card,"h3",b.name||"Customer");
+
+addText(card,"p","Mobile: "+(b.phone||""));
+addText(card,"p","Email: "+(b.email||""));
+addText(card,"p","Location: "+(b.location||""));
+addText(card,"p","Service: "+(b.service||""));
+addText(card,"p","Visit Date: "+(b.visitDate||""));
+addText(card,"p","Visit Time: "+(b.visitTime||""));
+addText(card,"p","Description: "+(b.description||""));
+
+const badge=addText(
+card,"strong","Status: "+(b.status||"Pending")
+);
+
+badge.className="badge";
+
+const select=document.createElement("select");
+
+statuses.forEach(status=>{
+
+const option=document.createElement("option");
+
+option.value=status;
+option.textContent=status;
+
+select.appendChild(option);
+
+});
+
+select.value=b.status||"Pending";
+
+card.appendChild(select);
+
+const updateButton=document.createElement("button");
+
+updateButton.textContent="Update Booking Status";
+updateButton.className="approve";
+
+updateButton.onclick=async()=>{
+
+updateButton.disabled=true;
+
+try{
+
+await updateDoc(
+doc(db,"bookings",item.id),
+{status:select.value}
+);
+
+}catch(error){
+
+alert(error.message);
+
+}finally{
+
+updateButton.disabled=false;
+
+}
+
+};
+
+card.appendChild(updateButton);
+
+const deleteButton=document.createElement("button");
+
+deleteButton.textContent="Delete Booking";
+deleteButton.className="delete";
+
+deleteButton.onclick=async()=>{
+
+if(!confirm("Permanently delete this booking?"))
+return;
+
+deleteButton.disabled=true;
+
+try{
+
+await deleteDoc(
+doc(db,"bookings",item.id)
+);
+
+}catch(error){
+
+alert(error.message);
+deleteButton.disabled=false;
+
+}
+
+};
+
+card.appendChild(deleteButton);
+list.appendChild(card);
+
+});
+
+}
 
 function loadReviews(){
 
-  unsubscribe = onSnapshot(
-    collection(db,"reviews"),
+stopReviews=onSnapshot(
+collection(db,"reviews"),
 
-    snapshot => {
+snapshot=>{
 
-      const list = $("reviewList");
-      list.replaceChildren();
-      $("reviewStatus").textContent = "";
+const list=$("reviewList");
+list.replaceChildren();
+$("reviewMessage").textContent="";
 
-      let approved = 0;
-      let pending = 0;
+const rows=sortedDocs(snapshot);
 
-      const rows = snapshot.docs.sort(
-        (a,b) =>
-          (b.data().createdAt?.seconds || 0) -
-          (a.data().createdAt?.seconds || 0)
-      );
+let pending=0;
+let approved=0;
 
-      rows.forEach(item => {
+rows.forEach(item=>{
 
-        const r = item.data();
+const r=item.data();
 
-        if(r.approved === true) approved++;
-        else pending++;
+if(r.approved===true)approved++;
+else pending++;
 
-        const box = document.createElement("div");
-        box.className = "card";
+const card=document.createElement("div");
+card.className="card";
 
-        function addText(tag,text){
-          const el = document.createElement(tag);
-          el.textContent = text;
-          box.appendChild(el);
-          return el;
-        }
+addText(card,"h3",r.name||"Customer");
+addText(card,"p","Service: "+(r.service||""));
+addText(card,"p","Rating: "+r.rating+" / 5");
+addText(card,"p",r.feedback||"");
 
-        addText("h3",r.name || "Customer");
-        addText("p","Service: " + (r.service || ""));
-        addText("p","Rating: " + r.rating + " / 5");
-        addText("p",r.feedback || "");
+addText(
+card,"strong",
+r.approved?"Approved":"Pending Approval"
+);
 
-        const status = addText(
-          "strong",
-          r.approved ? "Approved" : "Pending Approval"
-        );
+const approve=document.createElement("button");
 
-        status.className =
-          r.approved ? "approved" : "pending";
+approve.className="approve";
 
-        const approveBtn =
-          document.createElement("button");
+approve.textContent=r.approved?
+"Unapprove Review":"Approve Review";
 
-        approveBtn.className = "approve";
-        approveBtn.textContent =
-          r.approved ? "Unapprove Review" : "Approve Review";
+approve.onclick=async()=>{
 
-        approveBtn.onclick = async () => {
-          approveBtn.disabled = true;
+approve.disabled=true;
 
-          try{
-            await updateDoc(
-              doc(db,"reviews",item.id),
-              {approved:!r.approved}
-            );
-          }catch(error){
-            alert(error.message);
-            approveBtn.disabled = false;
-          }
-        };
+try{
 
-        const deleteBtn =
-          document.createElement("button");
+await updateDoc(
+doc(db,"reviews",item.id),
+{approved:!r.approved}
+);
 
-        deleteBtn.className = "delete";
-        deleteBtn.textContent = "Delete Review";
+}catch(error){
 
-        deleteBtn.onclick = async () => {
+alert(error.message);
+approve.disabled=false;
 
-          if(!confirm("Permanently delete this review?"))
-            return;
+}
 
-          deleteBtn.disabled = true;
+};
 
-          try{
-            await deleteDoc(
-              doc(db,"reviews",item.id)
-            );
-          }catch(error){
-            alert(error.message);
-            deleteBtn.disabled = false;
-          }
-        };
+const remove=document.createElement("button");
 
-        box.append(approveBtn,deleteBtn);
-        list.appendChild(box);
+remove.className="delete";
+remove.textContent="Delete Review";
 
-      });
+remove.onclick=async()=>{
 
-      $("totalCount").textContent = rows.length;
-      $("pendingCount").textContent = pending;
-      $("approvedCount").textContent = approved;
+if(!confirm("Permanently delete this review?"))
+return;
 
-      if(!rows.length){
-        $("reviewStatus").textContent =
-          "No customer reviews available.";
-      }
-    },
+remove.disabled=true;
 
-    error => {
-      $("reviewStatus").textContent =
-        "Unable to load reviews: " + error.message;
-    }
-  );
+try{
+
+await deleteDoc(
+doc(db,"reviews",item.id)
+);
+
+}catch(error){
+
+alert(error.message);
+remove.disabled=false;
+
+}
+
+};
+
+card.append(approve,remove);
+list.appendChild(card);
+
+});
+
+$("totalReviews").textContent=rows.length;
+$("pendingReviews").textContent=pending;
+$("approvedReviews").textContent=approved;
+
+if(!rows.length){
+
+$("reviewMessage").textContent=
+"No customer reviews available.";
+
+}
+
+},
+
+error=>{
+
+$("reviewList").replaceChildren();
+
+$("reviewMessage").textContent=
+"Unable to load reviews: "+error.message;
+
+}
+
+);
+
 }
 
 </script>
-
 </body>
 </html>
