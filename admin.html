@@ -65,6 +65,7 @@ button:disabled{opacity:.6}
 }
 .nav{
   display:flex;
+  flex-wrap:wrap;
   gap:10px;
 }
 .badge{
@@ -123,6 +124,7 @@ placeholder="Password" required>
 </div>
 
 <div class="stats">
+<div class="card"><h2 id="customerCount">—</h2>Registered Customer Profiles</div>
 
 <div class="card">
 <h2 id="totalBookings">0</h2>
@@ -164,6 +166,7 @@ Approved Reviews
 <div class="nav">
 <button id="showBookings">Customer Bookings</button>
 <button id="showReviews">Customer Reviews</button>
+<button id="showCustomers">Customers</button>
 </div>
 
 <section id="bookingSection" class="card">
@@ -190,6 +193,13 @@ Approved Reviews
 <div id="reviewList"></div>
 </section>
 
+<section id="customerSection" class="card" hidden>
+<h2>Customer Management</h2>
+<input id="customerSearch" placeholder="Search name, email or mobile" aria-label="Search customers">
+<p id="customerMessage" role="status"></p><div id="customerList"></div>
+<p>For authentication registration dates, last login, disabling or deleting accounts, use Firebase Authentication in the project console.</p>
+<a href="https://console.firebase.google.com/project/edge-app-c98e5/authentication/users" target="_blank" rel="noopener noreferrer">Open Firebase Authentication</a>
+</section>
 </section>
 </main>
 
@@ -209,7 +219,8 @@ setPersistence,
 browserSessionPersistence,
 signInWithEmailAndPassword,
 onAuthStateChanged,
-signOut
+signOut,
+sendPasswordResetEmail
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
@@ -241,6 +252,8 @@ const $=id=>document.getElementById(id);
 
 let stopBookings=null;
 let stopReviews=null;
+let stopCustomers=null;
+let customerRows=[];
 let bookingRows=[];
 let authVersion=0;
 
@@ -269,6 +282,13 @@ function clearDashboard(){
 
 if(stopBookings)stopBookings();
 if(stopReviews)stopReviews();
+if(stopCustomers)stopCustomers();
+stopCustomers=null;
+customerRows=[];
+$("customerList").replaceChildren();
+$("customerMessage").textContent="";
+$("customerSearch").value="";
+$("customerCount").textContent="—";
 
 stopBookings=null;
 stopReviews=null;
@@ -355,6 +375,7 @@ $("status").textContent="";
 
 loadBookings();
 loadReviews();
+loadCustomers();
 
 }catch(error){
 
@@ -378,6 +399,7 @@ $("showBookings").onclick=()=>{
 
 $("bookingSection").hidden=false;
 $("reviewSection").hidden=true;
+$("customerSection").hidden=true;
 
 };
 
@@ -385,6 +407,7 @@ $("showReviews").onclick=()=>{
 
 $("bookingSection").hidden=true;
 $("reviewSection").hidden=false;
+$("customerSection").hidden=true;
 
 };
 
@@ -419,12 +442,14 @@ x=>x.data().status==="Completed"
 
 $("bookingMessage").textContent="";
 renderBookings();
+renderCustomers();
 
 },
 
 error=>{
 
 bookingRows=[];
+renderCustomers();
 $("bookingList").replaceChildren();
 $("bookingMessage").textContent=
 "Unable to load bookings: "+error.message;
@@ -677,6 +702,56 @@ $("reviewMessage").textContent=
 
 }
 
+$("showCustomers").onclick=()=>{
+  $("bookingSection").hidden=true;
+  $("reviewSection").hidden=true;
+  $("customerSection").hidden=false;
+};
+$("customerSearch").oninput=renderCustomers;
+function loadCustomers(){
+  stopCustomers=onSnapshot(collection(db,"customers"), snapshot=>{
+    customerRows=snapshot.docs;
+    $("customerCount").textContent=customerRows.length;
+    $("customerMessage").textContent="";
+    renderCustomers();
+  },error=>{
+    customerRows=[];
+    $("customerCount").textContent="—";
+    $("customerList").replaceChildren();
+    $("customerMessage").textContent="Unable to load customers: "+error.message;
+  });
+}
+function renderCustomers(){
+  const list=$("customerList");
+  list.replaceChildren();
+  if($("customerCount").textContent==="—") return;
+  const term=$("customerSearch").value.trim().toLowerCase();
+  const rows=customerRows.filter(d=>[d.data().name,d.data().email,d.data().phone].some(v=>String(v||"").toLowerCase().includes(term)));
+  if(!rows.length) addText(list,"p","No matching customer profiles.");
+  for(const item of rows){
+    const c=item.data();
+    const card=document.createElement("div"); card.className="card";
+    addText(card,"h3",c.name||"Customer");
+    addText(card,"p","Email: "+(c.email||"Not available"));
+    addText(card,"p","Mobile: "+(c.phone||"Not available"));
+    const bookings=bookingRows.filter(b=>b.data().customerId===item.id);
+    const detail=document.createElement("details");
+    addText(detail,"summary","Booking history ("+bookings.length+")");
+    for(const b of bookings){const v=b.data();addText(detail,"p",[v.service,v.visitDate,v.status].filter(Boolean).join(" — "));}
+    card.appendChild(detail);
+    if(c.email){
+      const reset=document.createElement("button");reset.textContent="Send Password Reset Email";
+      reset.onclick=async()=>{
+        if(!confirm("Request a password reset email for "+c.email+"?"))return;
+        reset.disabled=true;
+        try{await sendPasswordResetEmail(auth,c.email);alert("Reset email requested. Delivery depends on Firebase settings.");}
+        catch(error){alert("Unable to request reset: "+error.message);}
+        finally{reset.disabled=false;}
+      };card.appendChild(reset);
+    }
+    list.appendChild(card);
+  }
+}
 </script>
 </body>
 </html>
