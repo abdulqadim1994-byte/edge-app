@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EDGE - Book a Free Site Visit</title>
+<title>EDGE Admin Dashboard</title>
 
 <style>
 *{box-sizing:border-box}
@@ -16,69 +16,74 @@ body{
 header{
   background:#800020;
   color:white;
-  text-align:center;
   padding:25px;
+  text-align:center;
 }
-header h1{
-  margin:0;
-  font-size:36px;
-  letter-spacing:4px;
-}
+header h1{margin:0;letter-spacing:4px}
 header p{margin:7px 0}
 .container{
-  max-width:600px;
+  max-width:1100px;
   margin:25px auto;
   padding:15px;
 }
 .card{
   background:white;
-  padding:24px;
+  padding:20px;
   border-radius:12px;
-  box-shadow:0 3px 15px #0001;
+  box-shadow:0 3px 12px #0001;
+  margin-bottom:18px;
+  overflow-wrap:anywhere;
 }
 h2{color:#800020}
-label{
-  display:block;
-  font-weight:bold;
-  margin-top:15px;
-}
-input,select,textarea,button{
+input,button,select{
   width:100%;
   padding:13px;
-  margin-top:8px;
-  border:1px solid #ccc;
+  margin:7px 0;
   border-radius:7px;
-  font-size:16px;
+  font-size:15px;
 }
-textarea{
-  min-height:100px;
-  resize:vertical;
-}
+input,select{border:1px solid #ccc}
 button{
+  border:0;
   background:#800020;
   color:white;
-  border:none;
   cursor:pointer;
-  margin-top:20px;
-  font-weight:bold;
 }
 button:disabled{opacity:.6}
-#message{
+.logout{background:#333}
+.approve{background:#198754}
+.delete{background:#c62828}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+  gap:12px;
   text-align:center;
-  line-height:1.6;
 }
-.back{
-  display:block;
-  text-align:center;
-  margin-top:20px;
-  color:#800020;
-  text-decoration:none;
+.stats h2{
+  font-size:28px;
+  margin:5px;
 }
+.nav{
+  display:flex;
+  gap:10px;
+}
+.badge{
+  display:inline-block;
+  padding:7px 14px;
+  border-radius:20px;
+  background:#f5e5b8;
+  color:#805600;
+}
+#loginBox{
+  max-width:420px;
+  margin:auto;
+}
+[hidden]{display:none!important}
 footer{
   text-align:center;
+  color:#666;
   padding:20px;
   font-size:13px;
-  color:#666;
 }
 </style>
 </head>
@@ -86,102 +91,111 @@ footer{
 <body>
 
 <header>
-  <h1>EDGE</h1>
-  <p>TECHNICAL SERVICES</p>
-  <p>The Edge of Excellence</p>
+<h1>EDGE</h1>
+<p>TECHNICAL SERVICES</p>
+<p>Admin Dashboard</p>
 </header>
 
 <main class="container">
-<div class="card">
 
-<h2>Book a Free Site Visit</h2>
-<p>Please provide your details to request a site visit.</p>
+<section id="loginBox" class="card">
+<h2>Admin Login</h2>
 
-<form id="bookingForm">
-
-<label>Customer Name</label>
-<input type="text" id="name"
-placeholder="Full Name"
-maxlength="100" required>
-
-<label>Mobile Number</label>
-<input type="tel" id="phone"
-placeholder="+971 50 000 0000"
-maxlength="25" required>
-
-<label>Email Address (Optional)</label>
+<form id="loginForm">
 <input type="email" id="email"
-placeholder="Email Address"
-maxlength="150">
+placeholder="Admin Email" required>
 
-<label>Location / Address</label>
-<input type="text" id="location"
-placeholder="Area, Building or Villa"
-maxlength="250" required>
+<input type="password" id="password"
+placeholder="Password" required>
 
-<label>Select Service</label>
-<select id="service" required>
-<option value="">Select a Service</option>
-<option>Plumbing & Sanitary</option>
-<option>Electrical & Lighting</option>
-<option>Painting & Decoration</option>
-<option>AC & Ventilation</option>
-<option>Carpentry & Wood</option>
-<option>Tiles & Marble</option>
-<option>Epoxy Paint</option>
-<option>Microcement</option>
-<option>Wall Panel & Cladding</option>
-<option>Parquet / Vinyl / PVC Flooring</option>
-<option>Gypsum Ceiling</option>
-<option>Waterproofing</option>
-<option>Interlock & Kerbstone</option>
-<option>Plaster Work</option>
-<option>Landscaping</option>
-<option>Swimming Pool</option>
-<option>Parking Shade</option>
-<option>TV Installation</option>
-<option>Photo Frame & Curtain Installation</option>
-<option>Tabook Block Work</option>
-<option>Bathroom Renovation</option>
-<option>Kitchen Renovation</option>
-<option>Cleaning Services</option>
-<option>Other Services</option>
-</select>
-
-<label>Preferred Visit Date</label>
-<input type="date" id="date" required>
-
-<label>Preferred Time</label>
-<select id="time" required>
-<option value="">Select Time</option>
-<option>Morning (8 AM - 12 PM)</option>
-<option>Afternoon (12 PM - 4 PM)</option>
-<option>Evening (4 PM - 8 PM)</option>
-</select>
-
-<label>Work Description</label>
-<textarea id="description"
-placeholder="Please describe your requirements"
-maxlength="2000"></textarea>
-
-<button type="submit" id="submitBtn">
-Submit Booking
-</button>
-
-<p id="message" role="status"></p>
-
+<button type="submit">Secure Login</button>
 </form>
 
-<a class="back" href="./index.html">
-Back to Home
-</a>
+<p id="status"></p>
+</section>
+
+<section id="dashboard" hidden>
+
+<div class="card">
+<h2>Welcome, Admin</h2>
+<p id="adminEmail"></p>
+<button id="logoutBtn" class="logout">Logout</button>
+</div>
+
+<div class="stats">
+
+<div class="card">
+<h2 id="totalBookings">0</h2>
+Total Bookings
+</div>
+
+<div class="card">
+<h2 id="pendingBookings">0</h2>
+Pending Bookings
+</div>
+
+<div class="card">
+<h2 id="confirmedBookings">0</h2>
+Confirmed
+</div>
+
+<div class="card">
+<h2 id="completedBookings">0</h2>
+Completed
+</div>
+
+<div class="card">
+<h2 id="totalReviews">0</h2>
+Total Reviews
+</div>
+
+<div class="card">
+<h2 id="pendingReviews">0</h2>
+Pending Reviews
+</div>
+
+<div class="card">
+<h2 id="approvedReviews">0</h2>
+Approved Reviews
+</div>
 
 </div>
+
+<div class="nav">
+<button id="showBookings">Customer Bookings</button>
+<button id="showReviews">Customer Reviews</button>
+</div>
+
+<section id="bookingSection" class="card">
+
+<h2>Customer Bookings</h2>
+
+<select id="bookingFilter">
+<option value="All">All Bookings</option>
+<option>Pending</option>
+<option>Confirmed</option>
+<option>In Progress</option>
+<option>Completed</option>
+<option>Cancelled</option>
+</select>
+
+<p id="bookingMessage"></p>
+<div id="bookingList"></div>
+
+</section>
+
+<section id="reviewSection" class="card" hidden>
+<h2>Customer Reviews</h2>
+<p id="reviewMessage"></p>
+<div id="reviewList"></div>
+</section>
+
+</section>
 </main>
 
 <footer>
 Elevate EDGE Technical Services L.L.C.<br>
-Dubai, United Arab Emirates
+The Edge of Excellence
 </footer>
 
 <script type="module">
@@ -190,115 +204,385 @@ import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
 import {
-  getAuth,
-  signInAnonymously
+getAuth,
+setPersistence,
+browserSessionPersistence,
+signInWithEmailAndPassword,
+onAuthStateChanged,
+signOut
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
-  getFirestore,
-  collection,
-  addDoc,
-  serverTimestamp
+getFirestore,
+collection,
+doc,
+getDoc,
+onSnapshot,
+updateDoc,
+deleteDoc
 }
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyD0VhTFLw2ibsZ19cHVz1okKxKc1i_seSE",
-  authDomain: "edge-app-c98e5.firebaseapp.com",
-  projectId: "edge-app-c98e5",
-  storageBucket: "edge-app-c98e5.firebasestorage.app",
-  messagingSenderId: "497795650243",
-  appId: "1:497795650243:web:da981e66fd90382de4c876"
+apiKey:"AIzaSyD0VhTFLw2ibsZ19cHVz1okKxKc1i_seSE",
+authDomain:"edge-app-c98e5.firebaseapp.com",
+projectId:"edge-app-c98e5",
+storageBucket:"edge-app-c98e5.firebasestorage.app",
+messagingSenderId:"497795650243",
+appId:"1:497795650243:web:da981e66fd90382de4c876"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-const $ = id => document.getElementById(id);
+const $=id=>document.getElementById(id);
 
-function today(){
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone:"Asia/Dubai",
-    year:"numeric",
-    month:"2-digit",
-    day:"2-digit"
-  }).formatToParts(new Date());
+let stopBookings=null;
+let stopReviews=null;
+let bookingRows=[];
+let authVersion=0;
 
-  const get = type =>
-    parts.find(p => p.type === type).value;
+const statuses=[
+"Pending",
+"Confirmed",
+"In Progress",
+"Completed",
+"Cancelled"
+];
 
-  return `${get("year")}-${get("month")}-${get("day")}`;
+function addText(parent,tag,text){
+const el=document.createElement(tag);
+el.textContent=text;
+parent.appendChild(el);
+return el;
 }
 
-$("date").min = today();
+function sortedDocs(snapshot){
+return snapshot.docs.sort((a,b)=>
+(b.data().createdAt?.seconds||0)-
+(a.data().createdAt?.seconds||0));
+}
 
-$("bookingForm").addEventListener("submit", async e => {
+function clearDashboard(){
 
-  e.preventDefault();
+if(stopBookings)stopBookings();
+if(stopReviews)stopReviews();
 
-  const button = $("submitBtn");
-  const message = $("message");
+stopBookings=null;
+stopReviews=null;
+bookingRows=[];
 
-  if($("date").value < today()){
-    message.textContent = "Please select a valid future visit date.";
-    message.style.color = "red";
-    return;
-  }
+$("bookingList").replaceChildren();
+$("reviewList").replaceChildren();
+$("bookingMessage").textContent="";
+$("reviewMessage").textContent="";
+$("adminEmail").textContent="";
 
-  button.disabled = true;
-  button.textContent = "Submitting...";
-  message.textContent = "";
+[
+"totalBookings",
+"pendingBookings",
+"confirmedBookings",
+"completedBookings",
+"totalReviews",
+"pendingReviews",
+"approvedReviews"
+].forEach(id=>$(id).textContent="0");
 
-  try{
+$("dashboard").hidden=true;
+$("loginBox").hidden=false;
+}
 
-    await auth.authStateReady();
+$("loginForm").onsubmit=async e=>{
 
-    if(!auth.currentUser){
-      await signInAnonymously(auth);
-    }
+e.preventDefault();
+$("status").textContent="Signing in...";
 
-    await addDoc(collection(db,"bookings"),{
+try{
 
-      customerId:auth.currentUser.uid,
-      name:$("name").value.trim(),
-      phone:$("phone").value.trim(),
-      email:$("email").value.trim(),
-      location:$("location").value.trim(),
-      service:$("service").value,
-      visitDate:$("date").value,
-      visitTime:$("time").value,
-      description:$("description").value.trim(),
-      status:"Pending",
-      createdAt:serverTimestamp()
+await setPersistence(
+auth,browserSessionPersistence
+);
 
-    });
+await signInWithEmailAndPassword(
+auth,
+$("email").value.trim(),
+$("password").value
+);
 
-    message.style.color = "green";
+$("password").value="";
 
-    message.textContent =
-      "Booking submitted successfully! Our team will contact you to confirm your site visit.";
+}catch(error){
 
-    $("bookingForm").reset();
-    $("date").min = today();
+$("status").textContent=
+"Login failed: "+error.message;
 
-  }catch(error){
+}
 
-    console.error(error);
-    message.style.color = "red";
-    message.textContent =
-      "Unable to submit booking. Please try again.";
+};
 
-  }finally{
+onAuthStateChanged(auth,async user=>{
 
-    button.disabled = false;
-    button.textContent = "Submit Booking";
+const version=++authVersion;
 
-  }
+clearDashboard();
+
+if(!user||user.isAnonymous)return;
+
+try{
+
+const adminDoc=await getDoc(
+doc(db,"admins",user.uid)
+);
+
+if(version!==authVersion||
+auth.currentUser?.uid!==user.uid)return;
+
+if(!adminDoc.exists()||
+adminDoc.data().role!=="admin"){
+
+await signOut(auth);
+$("status").textContent="Access denied.";
+return;
+
+}
+
+$("loginBox").hidden=true;
+$("dashboard").hidden=false;
+$("adminEmail").textContent=user.email;
+$("status").textContent="";
+
+loadBookings();
+loadReviews();
+
+}catch(error){
+
+if(version===authVersion){
+$("status").textContent=
+"Admin verification failed: "+error.message;
+}
+
+}
 
 });
 
-</script>
-</body>
-</html>
+$("logoutBtn").onclick=async()=>{
+
+await signOut(auth);
+$("status").textContent="Logged out.";
+
+};
+
+$("showBookings").onclick=()=>{
+
+$("bookingSection").hidden=false;
+$("reviewSection").hidden=true;
+
+};
+
+$("showReviews").onclick=()=>{
+
+$("bookingSection").hidden=true;
+$("reviewSection").hidden=false;
+
+};
+
+$("bookingFilter").onchange=renderBookings;
+
+function loadBookings(){
+
+stopBookings=onSnapshot(
+collection(db,"bookings"),
+
+snapshot=>{
+
+bookingRows=sortedDocs(snapshot);
+
+$("totalBookings").textContent=
+bookingRows.length;
+
+$("pendingBookings").textContent=
+bookingRows.filter(
+x=>x.data().status==="Pending"
+).length;
+
+$("confirmedBookings").textContent=
+bookingRows.filter(
+x=>x.data().status==="Confirmed"
+).length;
+
+$("completedBookings").textContent=
+bookingRows.filter(
+x=>x.data().status==="Completed"
+).length;
+
+$("bookingMessage").textContent="";
+renderBookings();
+
+},
+
+error=>{
+
+bookingRows=[];
+$("bookingList").replaceChildren();
+$("bookingMessage").textContent=
+"Unable to load bookings: "+error.message;
+
+}
+
+);
+
+}
+
+function renderBookings(){
+
+const list=$("bookingList");
+
+list.replaceChildren();
+
+const filter=$("bookingFilter").value;
+
+const rows=bookingRows.filter(item=>
+filter==="All"||
+item.data().status===filter);
+
+if(!rows.length){
+addText(list,"p","No bookings found.");
+return;
+}
+
+rows.forEach(item=>{
+
+const b=item.data();
+
+const card=document.createElement("div");
+card.className="card";
+
+addText(card,"h3",b.name||"Customer");
+
+addText(card,"p","Mobile: "+(b.phone||""));
+addText(card,"p","Email: "+(b.email||""));
+addText(card,"p","Location: "+(b.location||""));
+addText(card,"p","Service: "+(b.service||""));
+addText(card,"p","Visit Date: "+(b.visitDate||""));
+addText(card,"p","Visit Time: "+(b.visitTime||""));
+addText(card,"p","Description: "+(b.description||""));
+
+const badge=addText(
+card,"strong","Status: "+(b.status||"Pending")
+);
+
+badge.className="badge";
+
+const select=document.createElement("select");
+
+statuses.forEach(status=>{
+
+const option=document.createElement("option");
+
+option.value=status;
+option.textContent=status;
+
+select.appendChild(option);
+
+});
+
+select.value=b.status||"Pending";
+
+card.appendChild(select);
+
+const updateButton=document.createElement("button");
+
+updateButton.textContent="Update Booking Status";
+updateButton.className="approve";
+
+updateButton.onclick=async()=>{
+
+updateButton.disabled=true;
+
+try{
+
+await updateDoc(
+doc(db,"bookings",item.id),
+{status:select.value}
+);
+
+}catch(error){
+
+alert(error.message);
+
+}finally{
+
+updateButton.disabled=false;
+
+}
+
+};
+
+card.appendChild(updateButton);
+
+const deleteButton=document.createElement("button");
+
+deleteButton.textContent="Delete Booking";
+deleteButton.className="delete";
+
+deleteButton.onclick=async()=>{
+
+if(!confirm("Permanently delete this booking?"))
+return;
+
+deleteButton.disabled=true;
+
+try{
+
+await deleteDoc(
+doc(db,"bookings",item.id)
+);
+
+}catch(error){
+
+alert(error.message);
+deleteButton.disabled=false;
+
+}
+
+};
+
+card.appendChild(deleteButton);
+list.appendChild(card);
+
+});
+
+}
+
+function loadReviews(){
+
+stopReviews=onSnapshot(
+collection(db,"reviews"),
+
+snapshot=>{
+
+const list=$("reviewList");
+list.replaceChildren();
+$("reviewMessage").textContent="";
+
+const rows=sortedDocs(snapshot);
+
+let pending=0;
+let approved=0;
+
+rows.forEach(item=>{
+
+const r=item.data();
+
+if(r.approved===true)approved++;
+else pending++;
+
+const card=document.createElement("div");
+card.className="card";
+
+addText(card,"h3",r.name||"Customer");
+addText(card,"p","Service: "+(r.service||""));
+addText(card,"p","Rating: "+r.rating+" / 5");
+addText(card
