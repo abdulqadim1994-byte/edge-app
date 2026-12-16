@@ -546,6 +546,9 @@ $("profilePhone").value=p.phone||"";
 $("profileEmail").value=user.email||"";
 
 refreshProfile();loadBookings(user.uid);
+const requestedPanel=new URLSearchParams(location.search).get('panel');
+const panelMap={profile:'profilePanel',edit:'profilePanel',bookings:'bookingsPanel',settings:'settingsPanel'};
+if(Object.hasOwn(panelMap,requestedPanel))panel(panelMap[requestedPanel],requestedPanel==='edit');
 
 }catch(error){
 
