@@ -521,8 +521,15 @@ stopBookings=null;
 
 try{
 
+message("authMessage","Verifying account...");
+const adminDoc=await getDoc(doc(db,"admins",user.uid));
+if(version!==authVersion||auth.currentUser?.uid!==user.uid)return;
+if(adminDoc.exists()&&adminDoc.data().role==="admin"){
+ location.replace("./admin.html");
+ return;
+}
 const profile=await getDoc(
-doc(db,"customers",user.uid)
+ doc(db,"customers",user.uid)
 );
 
 if(version!==authVersion||
@@ -554,7 +561,7 @@ if(Object.hasOwn(panelMap,requestedPanel))panel(panelMap[requestedPanel],request
 
 message(
 "authMessage",
-"Unable to load account: "+error.message,
+"Unable to verify or load account: "+error.message,
 true
 );
 
