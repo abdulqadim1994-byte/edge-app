@@ -86,6 +86,7 @@ footer{
   padding:20px;
   font-size:13px;
 }
+.stats .card{cursor:pointer}.stats .card:hover,.stats .card:focus-visible{outline:2px solid #800020}
 </style>
 </head>
 
@@ -112,7 +113,7 @@ placeholder="Password" required>
 <button type="submit">Secure Login</button>
 </form>
 
-<p id="status"></p>
+<p id="status"></p><a href="./index.html">Return to EDGE App</a>
 </section>
 
 <section id="dashboard" hidden>
@@ -120,7 +121,7 @@ placeholder="Password" required>
 <div class="card">
 <h2>Welcome, Admin</h2>
 <p id="adminEmail"></p>
-<button id="logoutBtn" class="logout">Logout</button>
+<a href="./index.html">Return to EDGE App</a><button id="logoutBtn" class="logout">Logout</button>
 </div>
 
 <div class="stats">
@@ -188,7 +189,7 @@ Approved Reviews
 </section>
 
 <section id="reviewSection" class="card" hidden>
-<h2>Customer Reviews</h2>
+<h2>Customer Reviews</h2><select id="reviewFilter"><option>All</option><option>Pending</option><option>Approved</option></select>
 <p id="reviewMessage"></p>
 <div id="reviewList"></div>
 </section>
@@ -216,7 +217,7 @@ from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
 getAuth,
 setPersistence,
-browserSessionPersistence,
+browserLocalPersistence,
 signInWithEmailAndPassword,
 onAuthStateChanged,
 signOut,
@@ -255,6 +256,7 @@ let stopReviews=null;
 let stopCustomers=null;
 let customerRows=[];
 let bookingRows=[];
+let reviewRows=[];
 let authVersion=0;
 
 const statuses=[
@@ -293,6 +295,7 @@ $("customerCount").textContent="—";
 stopBookings=null;
 stopReviews=null;
 bookingRows=[];
+reviewRows=[];
 
 $("bookingList").replaceChildren();
 $("reviewList").replaceChildren();
@@ -322,7 +325,7 @@ $("status").textContent="Signing in...";
 try{
 
 await setPersistence(
-auth,browserSessionPersistence
+auth,browserLocalPersistence
 );
 
 await signInWithEmailAndPassword(
@@ -362,8 +365,7 @@ auth.currentUser?.uid!==user.uid)return;
 if(!adminDoc.exists()||
 adminDoc.data().role!=="admin"){
 
-await signOut(auth);
-$("status").textContent="Access denied.";
+$("status").textContent="Access denied. Return to the customer portal.";
 return;
 
 }
@@ -595,8 +597,13 @@ const list=$("reviewList");
 list.replaceChildren();
 $("reviewMessage").textContent="";
 
-const rows=sortedDocs(snapshot);
-
+reviewRows=sortedDocs(snapshot);
+renderReviews();
+},error=>{reviewRows=[];$("reviewList").replaceChildren();$("reviewMessage").textContent="Unable to load reviews: "+error.message;});
+}
+function renderReviews(){
+const list=$("reviewList");list.replaceChildren();$("reviewMessage").textContent="";
+const rows=reviewRows;
 let pending=0;
 let approved=0;
 
@@ -606,6 +613,8 @@ const r=item.data();
 
 if(r.approved===true)approved++;
 else pending++;
+const filter=$("reviewFilter").value;
+if(filter!=="All" && (r.approved===true)!==(filter==="Approved"))return;
 
 const card=document.createElement("div");
 card.className="card";
@@ -683,25 +692,12 @@ $("totalReviews").textContent=rows.length;
 $("pendingReviews").textContent=pending;
 $("approvedReviews").textContent=approved;
 
-if(!rows.length){
+if(!list.children.length){
 
 $("reviewMessage").textContent=
 "No customer reviews available.";
 
 }
-
-},
-
-error=>{
-
-$("reviewList").replaceChildren();
-
-$("reviewMessage").textContent=
-"Unable to load reviews: "+error.message;
-
-}
-
-);
 
 }
 
@@ -754,6 +750,18 @@ function renderCustomers(){
     }
     list.appendChild(card);
   }
+}
+
+$("reviewFilter").onchange=renderReviews;
+const statTargets={customerCount:["customerSection"],totalBookings:["bookingSection","All"],pendingBookings:["bookingSection","Pending"],confirmedBookings:["bookingSection","Confirmed"],completedBookings:["bookingSection","Completed"],totalReviews:["reviewSection","All"],pendingReviews:["reviewSection","Pending"],approvedReviews:["reviewSection","Approved"]};
+for(const [id,[section,filter]] of Object.entries(statTargets)){
+ const card=$(id).parentElement;card.tabIndex=0;card.setAttribute("role","button");
+ const open=()=>{for(const s of ["customerSection","bookingSection","reviewSection"])$(s).hidden=s!==section;
+ if(section==="bookingSection"){$("bookingFilter").value=filter;renderBookings();}
+ if(section==="reviewSection"){$("reviewFilter").value=filter;renderReviews();}
+ if(section==="customerSection"){$("customerSearch").value="";renderCustomers();}
+ $(section).scrollIntoView({behavior:"smooth",block:"start"});};
+ card.onclick=open;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
 }
 </script>
 </body>
