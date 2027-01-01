@@ -374,7 +374,7 @@ function estimate(r,n) {
 const styles = `
 #edgePricing{border:1px solid #eadde2;border-radius:20px;padding:0;width:min(460px,calc(100% - 24px));max-height:88vh;max-height:88dvh;overflow:auto;box-shadow:0 18px 60px #27101e40;background:#fff;color:#30252a}
 #edgePricing::backdrop{background:#21151dc2}
-#edgePricing .edge-pricing-widget{padding:20px}
+#edgePricing.edge-pricing-widget{padding:20px}
 #services .edge-price-button{margin-top:6px;background:white;color:#650b26;border:1px solid #650b26}
 .edge-pricing-widget{box-sizing:border-box;font:15px/1.45 Arial,sans-serif;color:#30252a;text-align:start}
 .edge-pricing-widget *{box-sizing:border-box}
@@ -402,7 +402,7 @@ const styles = `
 .edge-pricing-widget .ep-status{font-size:11px;line-height:1.4;color:#82636f;margin:5px 0 0}
 .edge-pricing-widget [hidden]{display:none!important}
 .edge-pricing-widget :focus-visible{outline:2px solid #650b26;outline-offset:2px}
-@media(max-width:380px){#edgePricing .edge-pricing-widget{padding:15px}.edge-pricing-widget h2{font-size:19px}.edge-pricing-widget .ep-total strong{font-size:20px}}
+@media(max-width:380px){#edgePricing.edge-pricing-widget{padding:15px}.edge-pricing-widget h2{font-size:19px}.edge-pricing-widget .ep-total strong{font-size:20px}}
 `;
 const style=document.createElement('style');style.textContent=styles;document.head.append(style);
 function make(tag,cls,content){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el}
@@ -463,7 +463,6 @@ function mount(host,{name='',onBook,onClose}={}){
       if(e.savings>0)line('You save','AED '+cash(e.savings),'ep-savings');
     }else if(e.kind==='hourly'){
       line(includedHours(r)===2?'First 2 hours':'First hour','AED '+cash(r.rate));
-      line('Additional hour','AED 50.00');
       if(e.extra)line(e.extra+' additional hour'+(e.extra===1?'':'s'),'AED '+cash(e.extra*50));
     }else if(r.unit==='windows'){
       line('First window','AED '+cash(r.rate));line('Each additional window','AED '+cash(r.additional));
