@@ -55,14 +55,39 @@ button:disabled{opacity:.6}
 .delete{background:#c62828}
 .stats{
   display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
-  gap:12px;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
   text-align:center;
+  margin-bottom:18px;
+
 }
 .stats h2{
-  font-size:28px;
-  margin:5px;
+  font-size:23px;
+  margin:0 0 6px;
+  line-height:1.1;
 }
+.stats .card{
+  min-width:0;
+  min-height:88px;
+  margin:0;
+  padding:10px 8px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  font-size:13px;
+  line-height:1.3;
+  color:#2b2528;
+  background:#fff;
+  border:1px solid transparent;
+  border-radius:9px;
+}
+.stats .card[aria-expanded="true"]{border-color:#800020;background:#fff8fa;}
+#pricingPanel summary{color:#800020;cursor:pointer;font-weight:bold;}
+#pricingPanel[open] summary{margin-bottom:14px}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stats .card{min-height:78px;font-size:12px}.stats h2{font-size:21px}.container{padding:10px;margin:14px auto}}
+
 .nav{
   display:flex;
   flex-wrap:wrap;
@@ -116,8 +141,6 @@ placeholder="Password" required>
 </section>
 
 <section id="dashboard" hidden>
-<section id="edgeDocs" class="card"></section>
-<div class="card"><h2>Service Pricing</h2><p>Edit confirmed labour rates. Pending services remain unavailable for automatic estimates.</p><div id="priceEditor"></div><button id="savePrices" type="button" disabled>Publish rates</button><p id="priceStatus" role="status"></p></div>
 
 <div class="card">
 <h2>Welcome, Admin</h2>
@@ -162,8 +185,13 @@ Pending Reviews
 <h2 id="approvedReviews">0</h2>
 Approved Reviews
 </div>
-
+<div class="card"><h2 id="quotationCount">—</h2>Quotation</div>
+<div class="card"><h2 id="invoiceCount">—</h2>Invoice</div>
+<div class="card"><h2 id="documentCount">—</h2>Document History</div>
+<div class="card"><h2 id="paymentCount">—</h2>Payments</div>
 </div>
+
+<section id="edgeDocs" class="card" hidden></section>
 
 
 
@@ -198,6 +226,7 @@ Approved Reviews
 <p>For authentication registration dates, last login, disabling or deleting accounts, use Firebase Authentication in the project console.</p>
 <a href="https://console.firebase.google.com/project/edge-app-c98e5/authentication/users" target="_blank" rel="noopener noreferrer">Open Firebase Authentication</a>
 </section>
+<details id="pricingPanel" class="card"><summary>Service Pricing</summary><p>Edit confirmed labour rates. Pending services remain unavailable for automatic estimates.</p><div id="priceEditor"></div><button id="savePrices" type="button" disabled>Publish rates</button><p id="priceStatus" role="status"></p></details>
 <button id="logoutBtn" class="logout">Logout</button>
 </section>
 </main>
@@ -209,7 +238,7 @@ The Edge of Excellence
 
 <script type="module">
 
-import {mountDocuments} from "./admin-documents.js?v=1";
+import {mountDocuments} from "./admin-documents.js?v=2";
 import {initializeApp}
 from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
@@ -259,6 +288,14 @@ const docSettings=()=>doc(db,"adminDocumentSettings","security");
 const isDocsAdmin=async()=>{const u=auth.currentUser;if(!u||u.isAnonymous)throw Error("Admin login required");const result=await getDocFromServer(doc(db,"admins",u.uid));if(!result.exists()||result.data().role!=="admin"||auth.currentUser?.uid!==u.uid)throw Error("Admin access required");return u.uid;};
 const confirmedDocSettings=async()=>{const uid=await isDocsAdmin();const s=await getDocFromServer(docSettings());if(!s.exists()||s.data().enabled!==true||s.data().schemaVersion!==1||auth.currentUser?.uid!==uid)throw Error("Secure document storage not configured");return uid;};
 const documents=mountDocuments($("edgeDocs"),{
+ onCounts(counts){
+  for(const [id,key] of [["quotationCount","quotation"],["invoiceCount","invoice"],["documentCount","documents"],["paymentCount","outstanding"]]) $(id).textContent=counts?counts[key]:"—";
+ },
+ onView(view){
+  for(const [id,mode] of [["quotationCount","quotation"],["invoiceCount","invoice"],["documentCount","history"],["paymentCount","payments"]]){
+   $(id).parentElement.setAttribute("aria-expanded",String(view===mode));
+  }
+ },
  logo:document.querySelector("header img").src,
  qr:"data:image/png;base64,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",
  async load(){
@@ -355,7 +392,9 @@ $("adminEmail").textContent="";
 "approvedReviews"
 ].forEach(id=>$(id).textContent="0");
 
-for(const id of ["bookingSection","reviewSection","customerSection"])$(id).hidden=true;
+for(const id of ["bookingSection","reviewSection","customerSection","edgeDocs"])$(id).hidden=true;
+$("pricingPanel").open=false;
+document.querySelectorAll(".stats .card").forEach(card=>card.setAttribute("aria-expanded","false"));
 $("dashboard").hidden=true;
 $("loginBox").hidden=false;
 }
@@ -782,16 +821,30 @@ function renderCustomers(){
 }
 
 $("reviewFilter").onchange=renderReviews;
-const statTargets={customerCount:["customerSection"],totalBookings:["bookingSection","All"],pendingBookings:["bookingSection","Pending"],confirmedBookings:["bookingSection","Confirmed"],completedBookings:["bookingSection","Completed"],totalReviews:["reviewSection","All"],pendingReviews:["reviewSection","Pending"],approvedReviews:["reviewSection","Approved"]};
+const statTargets={customerCount:["customerSection"],totalBookings:["bookingSection","All"],pendingBookings:["bookingSection","Pending"],confirmedBookings:["bookingSection","Confirmed"],completedBookings:["bookingSection","Completed"],totalReviews:["reviewSection","All"],pendingReviews:["reviewSection","Pending"],approvedReviews:["reviewSection","Approved"],quotationCount:["edgeDocs","quotation"],invoiceCount:["edgeDocs","invoice"],documentCount:["edgeDocs","history"],paymentCount:["edgeDocs","payments"]};
 for(const [id,[section,filter]] of Object.entries(statTargets)){
- const card=$(id).parentElement;card.tabIndex=0;card.setAttribute("role","button");
- const open=()=>{for(const s of ["customerSection","bookingSection","reviewSection"])$(s).hidden=s!==section;
- if(section==="bookingSection"){$("bookingFilter").value=filter;renderBookings();}
- if(section==="reviewSection"){$("reviewFilter").value=filter;renderReviews();}
- if(section==="customerSection"){$("customerSearch").value="";renderCustomers();}
- $(section).scrollIntoView({behavior:"smooth",block:"start"});};
+ const card=$(id).parentElement;card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-controls",section);card.setAttribute("aria-expanded","false");
+ const open=()=>{
+  if($("dashboard").hidden)return;
+  if(section==="edgeDocs"){
+   if(!documents.open(filter))return;
+  }else{if(!documents.close())return;}
+  document.querySelectorAll(".stats .card").forEach(c=>c.setAttribute("aria-expanded",String(c===card)));
+  for(const s of ["customerSection","bookingSection","reviewSection"])$(s).hidden=s!==section;
+  $("pricingPanel").open=false;
+  if(section==="bookingSection"){$("bookingFilter").value=filter;renderBookings();}
+  if(section==="reviewSection"){$("reviewFilter").value=filter;renderReviews();}
+  if(section==="customerSection"){$("customerSearch").value="";renderCustomers();}
+  $(section).scrollIntoView({behavior:"smooth",block:"start"});
+ };
  card.onclick=open;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}};
 }
+$("pricingPanel").addEventListener("toggle",()=>{
+ if(!$("pricingPanel").open)return;
+ if(!documents.close()){$("pricingPanel").open=false;return;}
+ for(const s of ["customerSection","bookingSection","reviewSection"])$(s).hidden=true;
+ document.querySelectorAll(".stats .card").forEach(c=>c.setAttribute("aria-expanded","false"));
+});
 </script>
 </body>
 </html>
