@@ -116,6 +116,7 @@ placeholder="Password" required>
 </section>
 
 <section id="dashboard" hidden>
+<div class="card"><h2>Service Pricing</h2><p>Edit confirmed labour rates. Pending services remain unavailable for automatic estimates.</p><div id="priceEditor"></div><button id="savePrices" type="button" disabled>Publish rates</button><p id="priceStatus" role="status"></p></div>
 
 <div class="card">
 <h2>Welcome, Admin</h2>
@@ -226,6 +227,7 @@ getFirestore,
 collection,
 doc,
 getDoc,
+setDoc,
 onSnapshot,
 updateDoc,
 deleteDoc
@@ -254,6 +256,11 @@ let customerRows=[];
 let bookingRows=[];
 let reviewRows=[];
 let authVersion=0;
+
+const priceDefaults=[{"name": "Plumbing & sanitary", "rate": 175, "unit": "first hour", "policy": ""}, {"name": "Electrical & lighting", "rate": 175, "unit": "first hour", "policy": ""}, {"name": "Painting touch-up", "rate": 180, "unit": "first hour", "policy": ""}, {"name": "AC maintenance", "rate": 175, "unit": "first hour", "policy": ""}, {"name": "AC general servicing", "rate": 250, "unit": "unit", "policy": ""}, {"name": "Carpentry & joinery", "rate": 175, "unit": "first hour", "policy": ""}, {"name": "Tiles minor repair", "rate": 220, "unit": "first 2 hours", "policy": ""}, {"name": "Gypsum minor repair", "rate": 180, "unit": "first hour", "policy": ""}, {"name": "TV wall mounting", "rate": 180, "unit": "TV", "policy": ""}, {"name": "Curtain fixing", "rate": 150, "unit": "windows", "policy": "", "additional": 75}, {"name": "Painting & decoration", "rate": 25, "unit": "m²", "policy": "above50"}, {"name": "Floor tile installation", "rate": 25, "unit": "m²", "policy": "above50"}, {"name": "Wall tile installation", "rate": 30, "unit": "m²", "policy": "above50"}, {"name": "Standard epoxy", "rate": 30, "unit": "m²", "policy": "above50"}, {"name": "Self-leveling epoxy", "rate": 50, "unit": "m²", "policy": "above50"}, {"name": "Floor grinding (additional)", "rate": 20, "unit": "m²", "policy": "above50"}, {"name": "Microcement wall", "rate": 40, "unit": "m²", "policy": "above50"}, {"name": "Microcement floor", "rate": 50, "unit": "m²", "policy": "above50"}, {"name": "Microcement wet area", "rate": 60, "unit": "m²", "policy": "above50"}, {"name": "Wall panel & cladding", "rate": 70, "unit": "m²", "policy": "max25"}, {"name": "Parquet / vinyl / PVC", "rate": 25, "unit": "m²", "policy": "exact50"}, {"name": "Normal gypsum ceiling", "rate": 45, "unit": "m²", "policy": "above50"}, {"name": "Cement-based waterproofing", "rate": 20, "unit": "m²", "policy": "above50"}, {"name": "Bitumen membrane waterproofing", "rate": 30, "unit": "m²", "policy": "above50"}, {"name": "PU waterproofing", "rate": 25, "unit": "m²", "policy": "above50"}, {"name": "Interlock installation", "rate": 25, "unit": "m²", "policy": "above50"}, {"name": "Plaster work", "rate": 25, "unit": "m²", "policy": "above50"}];
+let priceInputs=[];
+async function loadPrices(){const host=$("priceEditor"),status=$("priceStatus");host.replaceChildren();$("savePrices").disabled=true;priceInputs=[];try{const snap=await getDoc(doc(db,"pricing","current"));const data=snap.exists()?snap.data().rates||{}:{};for(const r of priceDefaults){const label=document.createElement('label');label.textContent=r.name+' / '+r.unit;const input=document.createElement('input');input.type='number';input.min='0.01';input.step='0.01';input.value=data[r.name]?.rate??r.rate;label.append(input);host.append(label);let extra=null;if(r.unit==='windows'){extra=document.createElement('input');extra.type='number';extra.min='0.01';extra.step='0.01';extra.value=data[r.name]?.additional??r.additional;const l=document.createElement('label');l.textContent='Additional standard window';l.append(extra);host.append(l);}priceInputs.push({r,input,extra});}$("savePrices").disabled=false;status.textContent='';}catch(e){status.textContent='Cannot load pricing: '+e.message;}}
+$("savePrices").onclick=async()=>{if(!confirm('Publish these rates to the customer calculator?'))return;const rates={};for(const {r,input,extra} of priceInputs){if(!input.checkValidity()||!(Number(input.value)>0)||extra&&(!extra.checkValidity()||!(Number(extra.value)>0))){$("priceStatus").textContent='Enter valid positive rates.';return;}rates[r.name]={rate:Number(input.value)};if(extra)rates[r.name].additional=Number(extra.value);}try{await setDoc(doc(db,"pricing","current"),{rates});$("priceStatus").textContent='Rates published.';}catch(e){$("priceStatus").textContent='Publish failed: '+e.message;}};
 
 const statuses=[
 "Pending",
@@ -375,6 +382,7 @@ $("status").textContent="";
 loadBookings();
 loadReviews();
 loadCustomers();
+loadPrices();
 
 }catch(error){
 
