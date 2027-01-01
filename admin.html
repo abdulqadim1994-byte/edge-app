@@ -312,7 +312,7 @@ const documents=mountDocuments($("edgeDocs"),{
    if(auth.currentUser?.uid!==uid)throw Error("Admin session changed");
    const counter=doc(db,"adminDocumentCounters",kind), c=await tx.get(counter);
    if(!c.exists()||!Number.isSafeInteger(c.data().lastNumber)||c.data().lastNumber<0||c.data().lastNumber>=999999999)throw Error("Document sequence has not been initialized.");
-   const serial=c.data().lastNumber+1,number=(kind==="quotation"?"EQ":"EI")+serial;
+   const serial=c.data().lastNumber+1,number=(kind==="quotation"?"EQ":"EN")+serial;
    const recordRef=doc(db,"adminDocuments",number), existing=await tx.get(recordRef);
    if(existing.exists())throw Error("Duplicate number; review document counter.");
    const record={...clean,number,createdBy:uid};
